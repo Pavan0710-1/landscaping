@@ -1,4 +1,4 @@
-import { cp, mkdir, writeFile } from 'node:fs/promises';
+import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { site } from './src/site.mjs';
 import { esc, renderPage, routes } from './src/pages.mjs';
@@ -37,6 +37,16 @@ for (const route of routes) {
   await writeFile(at(path + 'index.html'), renderPage(route));
 }
 const publicRoot = site.url ? new URL(site.url.replace(/\/*$/, '/')) : null;
+if (site.githubPages) {
+  await writeFile(at('dist/.nojekyll'), '');
+} else {
+  await rm(at('dist/.nojekyll'), { force: true });
+}
+if (site.githubPages && publicRoot?.pathname === '/' && !publicRoot.hostname.endsWith('.github.io')) {
+  await writeFile(at('dist/CNAME'), `${publicRoot.hostname}\n`);
+} else {
+  await rm(at('dist/CNAME'), { force: true });
+}
 if (publicRoot) {
   const urls = routes
     .map(

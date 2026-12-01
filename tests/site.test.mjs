@@ -40,3 +40,18 @@ test('site uses local imagery and the demo does not publish contact details', as
   assert.match(contact, /Enquiries and appointments are simulated/);
   assert.match(contact, /https:\/\/pavanp\.me/);
 });
+
+test('GitHub Pages build uses the same domain for routing and search metadata', async () => {
+  const origin = new URL(site.url).origin;
+  assert.equal((await readFile('dist/CNAME', 'utf8')).trim(), new URL(origin).hostname);
+  await access('dist/.nojekyll', 4);
+  const sitemap = await readFile('dist/sitemap.xml', 'utf8');
+  const robots = await readFile('dist/robots.txt', 'utf8');
+  assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
+  for (const route of routes) {
+    const canonical = new URL(route ? `${route}/` : '/', origin).href;
+    const html = await readFile(resolve('dist', route, 'index.html'), 'utf8');
+    assert.ok(html.includes(`<link rel="canonical" href="${canonical}">`));
+    assert.ok(sitemap.includes(`<loc>${canonical}</loc>`));
+  }
+});

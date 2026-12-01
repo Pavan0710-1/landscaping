@@ -13,7 +13,9 @@ npm run dev
 
 The development server runs on port 3000. Run `npm run build` after editing, then refresh the page. Set `PORT` to use another port. For static hosting, run `npm ci` and `npm run build`, then publish the contents of `dist/`. Each page is a real directory index, and asset and navigation URLs work at the domain root or under a path prefix. Serve directory URLs with a trailing slash.
 
-The production output is plain HTML, CSS, JavaScript, WebP and WOFF2. The preview server is only for development and testing. The deployed site has no Node.js runtime, API keys, AI calls, database, paid service or dependency on a Codex environment. This repository has no hosting or DNS configuration. Use the existing host’s authorised release process when the project is connected to one.
+The production output is plain HTML, CSS, JavaScript, WebP and WOFF2. The preview server is only for development and testing. The deployed site has no Node.js runtime, API keys, AI calls, database, paid service or dependency on a Codex environment.
+
+For this repository, publish the contents of `dist/` to the root of the `gh-pages` branch. In GitHub Pages settings, use **Deploy from a branch** with `gh-pages` and `/ (root)`. The build generates `CNAME` from `site.url` and includes `.nojekyll`. Set the repository’s custom domain to `landscaping.pavanp.me` before pointing its DNS CNAME record to `pavan0710-1.github.io`. Enable **Enforce HTTPS** when GitHub makes it available.
 
 ## Adapt it for a real customer
 
@@ -28,7 +30,7 @@ The production output is plain HTML, CSS, JavaScript, WebP and WOFF2. The previe
 | Locally hosted fonts | `build.mjs`, `package.json` and the font definitions in `public/assets/site.css` |
 
 1. Replace fictional business details and clearly labelled concepts with approved contact details, service information and licensed photographs of the client’s work. Review the homepage, FAQs, contact copy and project descriptions before setting `site.demo` to `false`. For comparison images, use matching perspectives and crop both images consistently.
-2. Set `site.url` to the approved HTTPS origin, including any path prefix. The build then adds canonical URLs, social sharing URLs, a sitemap and its robots.txt reference. Update page descriptions, image alt text and any regional copy for the new business.
+2. Set `site.url` to the approved HTTPS origin, including any path prefix. The build then adds canonical URLs, social sharing URLs, a sitemap and its robots.txt reference. Set `site.githubPages` to `false` when publishing to another host. Update page descriptions, image alt text and any regional copy for the new business.
 3. Connect real enquiries or appointment requests only if the customer wants them. Update the planner and booking copy and use an approved form or booking service with server-side validation, spam controls, privacy disclosures and actual availability. The current form logic in `public/assets/planner.js` deliberately keeps selections in memory. It generates a downloadable text brief locally and never transmits a request, records a booking or asks for a customer’s email or phone. Setting `site.demo` to `false` does not enable live submissions.
 4. Rebuild, test the site and confirm the actual host serves the pages, assets and intended URLs. See the font licences bundled in `dist/assets/`.
 

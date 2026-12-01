@@ -6,7 +6,8 @@ export const site = {
   location: 'Melbourne & surrounds',
   description:
     'A landscape studio demonstration exploring designed gardens and outdoor living in Melbourne and regional Victoria. Created by PAVANP.',
-  url: '', // Set to the approved public site origin for canonicals and the sitemap.
+  url: 'https://landscaping.pavanp.me',
+  githubPages: true,
   demo: true,
   creator: 'PAVANP',
   creatorUrl: 'https://pavanp.me',
