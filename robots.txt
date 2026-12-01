@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://landscaping.pavanp.me/sitemap.xml
