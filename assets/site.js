@@ -63,6 +63,15 @@ for (const comparison of document.querySelectorAll('[data-comparison]')) {
     );
   };
   slider.addEventListener('input', update);
+  comparison.querySelector('.compare-options').hidden = false;
+  for (const button of comparison.querySelectorAll('[data-split]')) {
+    button.addEventListener('click', () => {
+      slider.focus({ preventScroll: true });
+      slider.value = button.dataset.split;
+      update();
+      button.focus({ preventScroll: true });
+    });
+  }
   // Scroll can introduce the transformation until the visitor takes control.
   if (motion.matches) {
     let pending = 0;
@@ -124,6 +133,7 @@ if (dialog && typeof dialog.showModal === 'function') {
 
   function showPanel(index) {
     current = (index + panels.length) % panels.length;
+    dialog.scrollTop = 0;
     for (const [i, panel] of panels.entries()) panel.hidden = i !== current;
     dialog.removeAttribute('aria-label');
     dialog.setAttribute(
