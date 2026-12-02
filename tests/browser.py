@@ -9,7 +9,8 @@ ROOT = os.environ.get("VERDANT_TEST_URL", "http://127.0.0.1:3000")
 ROUTES = [
     "", "landscape-design", "garden-construction", "outdoor-living",
     "garden-maintenance", "residential-landscaping", "commercial-landscaping",
-    "projects", "about", "service-areas", "faq", "consultation", "contact",
+    "projects/salt-and-stone", "projects/the-courtyard", "projects/field-notes", "projects/long-table",
+    "garden-studio", "projects", "about", "service-areas", "faq", "consultation", "contact",
 ]
 
 
@@ -160,6 +161,66 @@ class WebsiteTests(unittest.TestCase):
             self.assertIn(share, text)
         self.page.get_by_role("button", name="Edit your selections").click()
         expect(form.get_by_role("heading", name="Review your brief.")).to_be_focused()
+
+    def test_garden_studio_choices_estimate_and_handoff(self):
+        self.visit("garden-studio")
+        form = self.page.locator("[data-design-form]")
+        viewer = self.page.locator("[data-garden-viewer]")
+        expect(viewer).to_have_attribute("data-mode", "plan")
+        original = self.page.locator("[data-estimate]").inner_text()
+        for key, value in (("layout", "grove"), ("character", "modern"), ("plants", "woodland"),
+                           ("surface", "deck"), ("light", "wash"), ("water", "bowl"),
+                           ("kitchen", "island"), ("hosting", "lounge"), ("care", "low")):
+            drawing = viewer.locator(".plan-layer").inner_html()
+            form.locator(f"[name={key}]").select_option(value)
+            self.assertNotEqual(drawing, viewer.locator(".plan-layer").inner_html(), key)
+        form.get_by_label("Estimated area").fill("0")
+        expect(self.page.locator("[data-brief-link]")).to_be_hidden()
+        form.get_by_label("Estimated area").fill("125")
+        self.assertNotEqual(original, self.page.locator("[data-estimate]").inner_text())
+        self.page.locator("[data-brief-link]").click()
+        expect(self.page.locator("[data-design-summary]")).to_contain_text("Illustrative budget")
+        f = self.page.locator(".planner-form")
+        f.get_by_role("radio", name="Back garden").check()
+        f.locator(".discovery summary").click()
+        f.locator("[name=retain]").fill("Keep the olive tree")
+        for choice in ("Modern courtyard", None, "Help me plan a budget"):
+            f.get_by_role("button", name="Continue").click()
+            if choice:
+                f.get_by_role("radio", name=choice).check()
+        f.get_by_role("button", name="Continue").click()
+        for text in ("Olive grove", "Kitchen island", "125 m²", "Keep the olive tree"):
+            expect(f.locator("[data-review]")).to_contain_text(text)
+
+    def test_three_dimensional_view_and_architectural_stages(self):
+        self.visit()
+        self.page.get_by_role("button", name="Next landscape").click()
+        expect(self.page.locator("[data-credit-title]")).to_have_text("Salt & Stone")
+        viewer = self.page.locator("[data-garden-viewer]")
+        viewer.get_by_role("button", name="3D view").click()
+        expect(viewer.locator("canvas")).to_be_visible(timeout=15000)
+        self.page.get_by_role("button", name="Built form").click()
+        expect(viewer.locator("canvas")).to_have_attribute("data-stage", "1")
+        self.page.get_by_role("button", name="Living garden").click()
+        expect(viewer.locator("canvas")).to_have_attribute("data-stage", "2")
+        viewer.get_by_role("button", name="Rotate view right").click()
+        viewer.get_by_role("button", name="Plan", exact=True).click()
+        expect(viewer.locator(".drawing")).to_be_visible()
+        self.page.get_by_role("button", name="Original site").click()
+        expect(self.page.get_by_role("slider")).to_have_value("100")
+
+    def test_webgl_fallback(self):
+        self.page.add_init_script("""const original = HTMLCanvasElement.prototype.getContext;
+            HTMLCanvasElement.prototype.getContext = function(type,...args) {
+              if(type === 'webgl2') return null;
+              return original.call(this,type,...args);
+            };""")
+        self.visit("garden-studio")
+        self.page.get_by_role("button", name="3D view").click()
+        expect(self.page.locator(".view-message")).to_contain_text("3D is unavailable")
+        expect(self.page.locator(".drawing")).to_be_visible()
+        self.page.locator("[name=plants]").select_option("woodland")
+        expect(self.page.locator("[data-model-selection]")).to_contain_text("Woodland layers")
 
     def test_content_and_comparison_without_javascript(self):
         page = self.browser.new_page(java_script_enabled=False)

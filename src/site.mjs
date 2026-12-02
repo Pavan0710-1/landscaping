@@ -26,6 +26,11 @@ export const site = {
     body: 'Manrope',
   },
   images: {
+    'salt-and-stone-palette': {file:'salt-and-stone-palette.webp',alt:'Limestone, dune grasses and pale pebbles on linen',position:'50% 50%'},
+    'the-courtyard-palette': {file:'the-courtyard-palette.webp',alt:'Fern frond with basalt and concrete samples',position:'50% 50%'},
+    'field-notes-palette': {file:'field-notes-palette.webp',alt:'Eucalyptus, gravel and weathered timber samples',position:'50% 50%'},
+    'long-table-palette': {file:'long-table-palette.webp',alt:'Oiled timber and dark steel samples with an olive cutting',position:'50% 50%'},
+    pavilion: { file: 'pavilion.webp', small: 'pavilion-small.webp', width: 1672, smallWidth: 820, alt: 'A sheltered travertine pavilion and reflecting pool under a mature olive canopy', position: '55% 50%' },
     hero: {
       file: 'garden-hero.webp',
       small: 'garden-hero-small.webp',
@@ -73,6 +78,7 @@ export const site = {
 };
 
 export const seo = {
+  'garden-studio': ['Garden Studio configurator', 'Explore a 3D garden, customise planting and outdoor living features and build an illustrative project budget.'],
   '': ['Landscape design & construction in Melbourne', site.description],
   projects: [
     'Project portfolio',

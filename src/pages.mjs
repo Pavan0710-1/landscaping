@@ -1,13 +1,14 @@
+import {plates, caseNotes, journey, studioPage, serviceDetails} from './experience.mjs';
 import { site, seo, services, projects, areas, faqs, styles, planner } from './site.mjs';
 
-export const routes = ['', ...services.map(service => service.slug), 'projects', 'about', 'service-areas', 'faq', 'consultation', 'contact'];
+export const routes = ['', ...services.map(service => service.slug), 'projects', ...projects.map(p => 'projects/' + p.slug), 'garden-studio', 'about', 'service-areas', 'faq', 'consultation', 'contact'];
 const arrow = '<span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" fill="none"><path d="M4 12 12 4M5 4h7v7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
 const lineArrow = '<span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 18 12" width="16" height="12" fill="none"><path d="M1 6h15m-5-4 5 4-5 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
-const brandMark = '<svg width="38" height="39" viewBox="0 0 38 39" fill="none" aria-hidden="true"><path d="M19 37V4m0 20C18 12 8 10 4 11c0 8 6 14 15 15m0 6c2-10 8-14 15-15 0 8-7 14-15 16m0-14C19 7 24 3 30 2c1 7-3 14-11 17" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const brandMark = '<svg width="36" height="42" viewBox="0 0 38 42" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M2 5l17 32L36 5M7 5l12 23L31 5M12 5l7 14 7-14M17 5l2 4 2-4"/><path d="M4 38h30" stroke-width=".8"/></g></svg>';
 export const esc = (value = '') => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
 export function renderPage(route) {
-  const base = route ? '../' : './';
+  const base = route ? '../'.repeat(route.split('/').length) : './';
   const href = (path = '') => base + (path ? path + '/' : '');
   const picture = (key, className = '', eager = false) => {
     const img = site.images[key];
@@ -21,7 +22,7 @@ export function renderPage(route) {
   const header = `<header class="site-header"><div class="header-inner">${brand()}<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation"><span>Menu</span><b aria-hidden="true"></b></button>
     <nav id="site-navigation" aria-label="Main navigation">
       <a href="${href()}#services"${services.some(service => service.slug === route) ? ' aria-current="true"' : ''}>Services</a><a href="${href('projects')}"${route === 'projects' ? ' aria-current="page"' : ''}>Projects</a><a href="${href('about')}"${route === 'about' ? ' aria-current="page"' : ''}>Studio</a><a href="${href('service-areas')}"${route === 'service-areas' ? ' aria-current="page"' : ''}>Service areas</a>
-      <a class="header-cta" href="${href('consultation')}"${route === 'consultation' ? ' aria-current="page"' : ''}>Plan your garden ${arrow}</a>
+      <a href="${href('garden-studio')}">Garden Studio</a><a class="header-cta" href="${href('consultation')}"${route === 'consultation' ? ' aria-current="page"' : ''}>Enquire ${arrow}</a>
     </nav></div></header>`;
   const footer = `<footer class="site-footer"><div class="wrap">
     <div class="footer-main"><div>${brand()}<p>Considered outdoor spaces.<br>Melbourne &amp; regional Victoria.</p></div>
@@ -34,35 +35,33 @@ export function renderPage(route) {
   const compare = () => `<figure class="comparison" data-comparison><div class="comparison-stage">
     ${picture('after', 'comparison-after')}${picture('before', 'comparison-before')}
     <span class="comparison-badge badge-before">Before</span><span class="comparison-badge badge-after">After</span>
-    <div class="comparison-divider" aria-hidden="true"><span>‹ &nbsp; ›</span></div></div>
+    <div class="comparison-divider" aria-hidden="true"><span>‹ &nbsp; ›</span></div>
     <label class="sr-only" for="comparison-position">Amount of the before garden visible</label>
-    <input id="comparison-position" type="range" min="0" max="100" value="50" aria-valuetext="50% before, 50% after">
-    <figcaption><span>${site.demo ? 'Illustrated transformation · Demonstration concept' : 'Garden transformation'}</span><span>Drag to compare ${lineArrow}</span></figcaption>
+    <input id="comparison-position" type="range" min="0" max="100" value="50" aria-valuetext="50% before, 50% after"></div>
+    <figcaption><span>${site.demo ? 'Illustrated transformation · Demonstration concept' : 'Garden transformation'}</span><span>Drag to compare ${lineArrow}</span></figcaption><div class="compare-options" hidden><button type="button" data-split="100">Original site</button><button type="button" data-split="50">Split view</button><button type="button" data-split="0">Garden concept</button></div>
   </figure>`;
   const projectCard = (project) => `<article class="project-card reveal" data-filter-item="${esc(project.type)}"${route === 'projects' ? ` id="${project.slug}"` : ''}>
-    <a href="${href('projects')}#${project.slug}" data-project="${project.slug}" aria-haspopup="dialog">
+    <a href="${href('projects/' + project.slug)}" data-project="${project.slug}" aria-haspopup="dialog">
       <div class="photo-mask">${picture(project.image)}<span class="project-open" aria-hidden="true">${arrow}</span></div>
       <div class="project-caption"><div><span class="eyebrow">${esc(project.area)} · ${demoLabel}</span><h3>${esc(project.name)}</h3></div></div>
     </a></article>`;
   const projectDialog = () => `<dialog class="project-dialog" aria-label="Garden project"><button class="dialog-close" type="button" aria-label="Close project">×</button>
-    ${projects.map(p => `<article data-project-panel="${p.slug}" hidden>${picture(p.image)}<div class="dialog-copy">${note(`${esc(p.area)} · ${demoLabel}`)}<h2 id="project-title-${p.slug}">${esc(p.name)}</h2><p>${esc(p.detail)}</p><p class="dialog-moves">${esc(p.moves)}</p>${link('Explore your own garden', 'consultation')}</div></article>`).join('')}
+    ${projects.map(p => `<article data-project-panel="${p.slug}" hidden>${picture(p.image)}<div class="dialog-copy">${note(`${esc(p.area)} · ${demoLabel}`)}<h2 id="project-title-${p.slug}">${esc(p.name)}</h2><p>${esc(p.detail)}</p><p class="dialog-moves">${esc(p.moves)}</p><section class="case-report"><h3>${esc(caseNotes[p.slug][0])}</h3><p>${esc(caseNotes[p.slug][1])}</p><dl><dt>Botanical palette</dt><dd>${esc(caseNotes[p.slug][2])}</dd><dt>Material study</dt><dd>${esc(caseNotes[p.slug][3])}</dd></dl></section>${link('Read the complete study', 'projects/' + p.slug)}</div></article>`).join('')}
     <div class="dialog-controls"><button type="button" data-project-prev>← Previous</button><button type="button" data-project-next>Next →</button></div>
   </dialog>`;
   const home = () => `
-    <section class="home-hero">
-      <div class="hero-photo">${picture('hero', 'hero-img', true)}</div>
-      <div class="wrap hero-content">${note('Landscape design & construction · Melbourne')}
-        <h1><span>Grounded in</span><br><em>the good earth.</em></h1>
-        <p>Considered gardens. Beautifully built.</p>
-        <a class="button button-gold" href="${href('projects')}">Explore the landscapes ${arrow}</a>
-      </div>
-      <div class="hero-bottom wrap"><a href="#introduction" class="scroll-link"><span aria-hidden="true">↓</span> Scroll to explore</a><span>${site.demo ? 'Melbourne, Victoria / Garden concept' : esc(site.location)}</span></div>
-    </section>
-    ${site.demo ? `<aside class="demo-strip"><div class="wrap"><span><i aria-hidden="true"></i> A landscape studio demonstration by <strong>${esc(site.creator)}</strong></span><a href="${esc(site.creatorUrl)}">Want a website like this? ${arrow}</a></div></aside>` : ''}
-    <section class="intro wrap" id="introduction">
-      <div class="intro-top reveal"><div>${note('The Verdant approach')}<h2>Landscapes with<br><em>a sense of place.</em></h2></div><div class="intro-copy"><p>A garden should feel as though it belongs. To the soil beneath it, to the seasons around it and to the people who live in it.</p><p>VERDANT brings design, construction and ongoing care together to shape outdoor spaces with an enduring sense of character.</p>${link('Get to know the studio', 'about')}</div></div>
-      <div class="intro-photo photo-mask reveal">${picture('editorial', 'parallax-photo')}<span class="image-index">Planting &amp; material study</span></div>
-    </section>
+    <section class="cover" aria-label="Featured landscapes">
+      <div class="cover-plates">${plates.map((plate,i)=>`<div class="cover-plate" data-plate="${i}" data-caption="${esc(plate.title)}"${i?' hidden':''}>${picture(plate.image,'',i===0)}</div>`).join('')}</div>
+      <div class="cover-shade"></div><div class="cover-composition wrap">
+        <div class="cover-title"><span class="cover-kicker">Landscape architecture &amp; outdoor living</span><h1>The living<br><em>landscape.</em></h1>
+        <p>Gardens shaped by architecture, planting<br class="desktop-br"> and the rhythms of life outdoors.</p>
+        <a class="cover-button" href="${href('projects')}">Explore projects ${arrow}</a><a class="cover-secondary" href="${href('garden-studio')}">Garden Studio ${arrow}</a></div>
+        <div class="cover-register"><div class="plate-credit" aria-live="polite"><span class="folio-label">Featured concept</span><span data-credit-title>${plates[0].title}</span></div>
+          <div class="plate-controls" hidden><button type="button" data-plate-prev aria-label="Previous landscape">←</button><span data-plate-count>01 / 03</span><button type="button" data-plate-next aria-label="Next landscape">→</button></div></div>
+      </div></section>
+    <div class="colophon"><div class="wrap"><span>Melbourne &amp; regional Victoria</span><span>A demonstration by <a href="${site.creatorUrl}">PAVANP ↗</a></span></div></div>
+    <section id="introduction" class="practice-spread wrap"><div class="practice-word">${note('Our practice')}<h2>A sense<br>of <em>place.</em></h2></div><figure>${picture('editorial')}<figcaption>Planting study / Victorian garden</figcaption></figure><div class="practice-text"><p>We begin with what a site gives us. A canopy of leaves. The fall of the land. A patch of evening light.</p><p>From these observations we shape gardens in stone, timber and living things.</p>${link('About the studio','about')}</div></section>
+    ${journey(link)}
     <section class="services-section" id="services"><div class="wrap services-grid">
       <div class="reveal">${note('What we do')}<h2>From first sketch<br><em>to deep roots.</em></h2><p>Explore the work that goes into a garden, from drawing and building to helping it thrive.</p></div>
       <div class="service-list">${services.map((s, i) => `<a href="${href(s.slug)}"><small>0${i + 1}</small><span>${esc(s.name)}</span>${arrow}</a>`).join('')}</div>
@@ -77,6 +76,7 @@ export function renderPage(route) {
       <div class="service-copy">${note(esc(s.name))}<h1>${esc(s.headline)}</h1><p>${esc(s.lead)}</p>${link('Start your garden plan', 'consultation', 'button button-dark')}</div>
       <figure class="photo-mask service-photo">${picture(s.image, 'parallax-photo', true)}<figcaption>${demoLabel} / VERDANT</figcaption></figure>
     </div></section>
+    ${serviceDetails[s.layout] ? `<aside class="service-fieldnote wrap"><div>${note('Studio notebook')}<h2>${serviceDetails[s.layout][0]}</h2></div><div><p>${serviceDetails[s.layout][1]}</p>${link(serviceDetails[s.layout][2],'garden-studio')}</div></aside>` : ''}
     <section class="service-process"><div class="wrap"><div class="section-heading reveal"><div>${note('Scope of work')}<h2>${['design', 'construction'].includes(s.layout) ? 'How it comes together.' : esc(s.name) + ', in detail.'}</h2></div></div><div class="service-steps">${items}</div></div></section>
     ${s.layout === 'construction' ? `<section class="transformation"><div class="wrap">${compare()}</div></section>` : ''}
     ${s.layout === 'living' || s.layout === 'maintenance' ? `<section class="wrap feature-image reveal">${picture(s.layout === 'living' ? 'courtyard' : 'editorial', 'parallax-photo')}</section>` : ''}
@@ -87,6 +87,14 @@ export function renderPage(route) {
     <section class="wrap portfolio"><div class="filters" role="group" aria-label="Filter projects" hidden>${['All', ...projects.map(p => p.type)].map((type, i) => `<button type="button" aria-pressed="${i === 0}" data-filter="${esc(type)}">${esc(type)}</button>`).join('')}</div><p class="sr-only" data-filter-status aria-live="polite"></p>
     <div class="project-grid">${projects.map(projectCard).join('')}</div></section>
     <section class="transformation"><div class="wrap"><div class="section-heading reveal"><div>${note('Garden transformation')}<h2>A garden reimagined.</h2></div><p>Compare the same site before and after a conceptual redesign.</p></div>${compare()}</div></section>${cta()}${projectDialog()}`;
+  const studyPage = (p) => {
+    const [intent, response, planting, materials] = caseNotes[p.slug];
+    const next = projects[(projects.indexOf(p) + 1) % projects.length];
+    return `<section class="study-hero">${picture(p.image,'',true)}<div class="wrap"><a class="study-back" href="${href('projects')}">← Project index</a><div>${note(esc(p.area) + ' · ' + demoLabel)}<h1>${esc(p.name)}</h1><p>${esc(p.type)} garden study</p></div></div></section>
+      <section class="study-notes wrap"><div>${note('Design brief')}<h2>${esc(intent)}</h2></div><div><p>${esc(p.detail)}</p><p>${esc(response)}</p></div></section>
+      <section class="material-spread"><div class="wrap"><figure>${picture(p.slug+'-palette')}<figcaption>Material study / ${demoLabel}</figcaption></figure><div>${note('The material palette')}<h2>Texture &amp;<br><em>planting.</em></h2><dl><dt>Hard landscape</dt><dd>${esc(materials)}</dd><dt>Planting direction</dt><dd>${esc(planting)}</dd></dl>${link('Develop your own concept','garden-studio')}</div></div></section>
+      <section class="study-next wrap"><span class="folio-label">Next concept</span>${link(esc(next.name),'projects/'+next.slug)}</section>`;
+  };
   const about = () => `<section class="about-heading wrap"><div class="inner-heading">${note('The studio')}<h1>Gardens for<br><em>living well.</em></h1></div><p>We’re drawn to places with a little wildness, materials that age well and gardens that are allowed to grow into themselves.</p></section>
     <figure class="about-image photo-mask">${picture('hero', 'parallax-photo', true)}<figcaption>Garden study / ${demoLabel}</figcaption></figure>
     <section class="wrap about-story"><div>${note('Our point of view')}<h2>Work with<br><em>what’s there.</em></h2></div><div><p>We begin with the site. Where does the light fall? What already grows well? Where do you want to sit at the end of the day?</p><p>The answers shape a garden that is comfortable to use and changes gracefully over time. Planting, stone and timber each have a part to play.</p>${site.demo ? `<p class="truth-note">VERDANT is a fictional Melbourne studio created by ${esc(site.creator)} to demonstrate how a landscape business could present its work.</p>` : ''}</div></section>${cta()}`;
@@ -102,11 +110,11 @@ export function renderPage(route) {
   const options = (name, values, type = 'checkbox') => values.map(value => `<label class="option"><input type="${type}" name="${name}" value="${esc(value)}"${type === 'radio' ? ' required' : ''}><span>${esc(value)}</span></label>`).join('');
   const palette = (name, values) => values.map(({ name: value, colour, texture }) => `<label class="swatch"><input type="checkbox" name="${name}" value="${esc(value)}"><span><i class="${esc(texture || '')}" style="--swatch:${esc(colour)}" aria-hidden="true"></i>${esc(value)}</span></label>`).join('');
   const consultation = () => `<section class="planner-heading"><div class="wrap inner-heading">${note('The garden planner')}<h1>Plan your<br><em>outdoor space.</em></h1><div class="planner-intro"><p>Shape a landscaping brief and try a consultation booking. Both stay in this browser.</p><a class="text-link" href="#booking">Jump to booking ${arrow}</a></div></div></section>
-    <section class="wrap planner-layout"><div class="planner-main">
+    <div class="consultation-path wrap"><span data-design-summary>Explore layouts, finishes and budgets before your consultation.</span>${link('Open Garden Studio','garden-studio')}</div><section class="wrap planner-layout"><div class="planner-main">
     <p class="planner-unavailable">The interactive planner needs JavaScript to build your brief and try the simulated booking.</p>
     <form class="planner-form" autocomplete="off" hidden>
       <div class="planner-progress"><div><span data-progress-text>Step 1 of 5</span><span data-progress-name>Your space</span></div><progress max="5" value="1" aria-label="Garden planner progress"></progress></div>
-      <section class="planner-step" data-step="Your space"><h2 tabindex="-1">Tell us about your space.</h2><fieldset><legend>Which area are you planning?</legend><div class="options">${options('space', planner.spaces, 'radio')}</div></fieldset><label class="field">Suburb or postcode <small>Optional</small><input name="location" maxlength="70" placeholder="e.g. Hawthorn or 3122"></label></section>
+      <section class="planner-step" data-step="Your space"><h2 tabindex="-1">Tell us about your space.</h2><fieldset><legend>Which area are you planning?</legend><div class="options">${options('space', planner.spaces, 'radio')}</div></fieldset><label class="field">Suburb or postcode <small>Optional</small><input name="location" maxlength="70" placeholder="e.g. Hawthorn or 3122"></label><details class="discovery"><summary>Site discovery questions (optional)</summary><label class="field">How will you use the garden?<textarea name="use" maxlength="300" placeholder="Daily rituals, household needs and accessibility"></textarea></label><label class="field">What needs to be retained?<textarea name="retain" maxlength="300" placeholder="Trees, existing materials, structures or views"></textarea></label><label class="field">What site conditions should inform the design?<textarea name="conditions" maxlength="300" placeholder="Sun, slope, drainage and construction access"></textarea></label><label class="field">Preferred project timing<input name="timing" maxlength="100"></label></details></section>
       <section class="planner-step" data-step="Garden style" hidden><h2 tabindex="-1">Find your garden style.</h2><fieldset><legend>Select a style for your brief.</legend><div class="style-options">${styles.map(s => `<label class="style-option"><input type="radio" name="style" value="${esc(s.name)}" required><span>${picture(s.image)}<strong>${esc(s.name)}</strong><small>${esc(s.note)}</small></span></label>`).join('')}</div></fieldset></section>
       <section class="planner-step" data-step="Scope & finishes" hidden><h2 tabindex="-1">Choose the details.</h2><fieldset><legend>What work are you considering? <small>Optional</small></legend><div class="options">${options('requirements', planner.requirements)}</div></fieldset><fieldset><legend>Materials <small>Optional</small></legend><div class="swatches">${palette('materials', planner.materials)}</div></fieldset><fieldset><legend>Colours <small>Optional</small></legend><div class="swatches">${palette('colours', planner.colours)}</div></fieldset><fieldset><legend>Garden features <small>Optional</small></legend><div class="options">${options('features', planner.features)}</div></fieldset>
       <div class="palette-preview"><h3>Material and colour study</h3><div class="garden-model" aria-hidden="true"><div class="model-ground"><i class="model-bed"></i><i class="model-path"></i><i class="model-plant"></i><i class="model-plant"></i><i class="model-plant"></i><i class="model-plant"></i><i class="model-plant"></i></div></div><p data-model-caption aria-live="polite">Limestone path and Eucalypt planting bed. Schematic preview.</p></div></section>
@@ -117,27 +125,29 @@ export function renderPage(route) {
     </form>
     <section class="planner-result" hidden><div role="status"><p class="eyebrow">Simulation complete</p><h2 tabindex="-1">Your brief is ready.</h2><p>A quotation request was simulated in this browser. No enquiry was sent and no quote was issued.</p></div><div class="brief-summary" data-result></div><div class="planner-actions"><button type="button" class="button button-dark" data-download>Download brief ↓</button><button type="button" class="text-link" data-edit>Edit your selections</button></div></section>
     </div><aside class="planner-aside" aria-label="Garden inspiration"><div class="photo-mask">${picture('courtyard', 'planner-preview')}</div><div class="planner-aside-copy">${note('Garden inspiration')}<h2 data-preview-title>Find your direction.</h2><p data-preview-note>See how a palette of planting and materials can shape the feel of an outdoor space.</p>${link('Browse the project gallery', 'projects')}</div></aside></section>
-    <section class="booking" id="booking"><div class="wrap booking-grid"><div>${note('Consultation booking demo')}<h2>Make time to talk.</h2><p>Choose a date, a time and a consultation format to see the booking experience. All times are Melbourne local time. No appointment will be made.</p></div>
-    <form class="booking-form" autocomplete="off" hidden><label class="field">Demo date<input type="date" name="date" required></label><label class="field">Time<select name="time" required><option value="">Choose a time</option>${planner.slots.map(s => `<option>${esc(s)}</option>`).join('')}</select></label><label class="field">Consultation format<select name="format" required><option>Phone consultation</option><option>Video consultation</option><option>Site visit</option></select></label><button class="button button-gold" type="submit">Simulate booking ${arrow}</button><p class="booking-status" role="status"></p></form>
+    <section class="booking" id="booking"><div class="wrap booking-grid"><div>${note('Consultation booking demo')}<h2>Make time to talk.</h2><p>Choose a date, a time and a consultation format to see the booking experience. All times are Melbourne local time. Allow 30 minutes to discuss your site, priorities and next steps. No appointment will be made.</p></div>
+    <form class="booking-form" autocomplete="off" hidden><label class="field">Demo date<input type="date" name="date" required></label><label class="field">Time<select name="time" required><option value="">Choose a time</option>${planner.slots.map(s => `<option>${esc(s)}</option>`).join('')}</select></label><label class="field">Consultation format<select name="format" required><option>Phone consultation</option><option>Video consultation</option><option>Site visit</option></select></label><button class="button button-gold" type="submit">Simulate booking ${arrow}</button><p class="booking-status" role="status"></p><button type="button" class="text-link booking-clear" hidden>Clear demo booking</button></form>
     </div></section>
     <script id="planner-config" type="application/json">${JSON.stringify(styles.map(s => ({ ...s, picture: base + 'assets/' + site.images[s.image].file, alt: site.images[s.image].alt }))).replace(/</g, '\\u003c')}</script>`;
 
   const service = services.find(s => s.slug === route);
+  const study = projects.find(p => route === 'projects/' + p.slug);
   const pages = { '': home, projects: projectPage, about, 'service-areas': areaPage,
-    faq: faqPage, consultation, contact: contactPage };
-  const [title, description] = service ? [service.name, service.lead] : seo[route];
-  const render = service ? () => serviceBody(service) : pages[route];
+    faq: faqPage, 'garden-studio': () => studioPage({note,href}), consultation, contact: contactPage };
+  const [title, description] = service ? [service.name, service.lead] : study ? [study.name, study.detail] : seo[route];
+  const render = service ? () => serviceBody(service) : study ? () => studyPage(study) : pages[route];
   const pageTitle = `${title} | ${site.name}`;
   const canonical = site.url ? new URL(route ? route + '/' : './', site.url.replace(/\/*$/, '/')).href : '';
   return `<!doctype html>
 <html lang="${esc(site.language)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(pageTitle)}</title><meta name="description" content="${esc(description)}"><meta name="theme-color" content="${esc(site.theme.forest)}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(pageTitle)}"><meta property="og:description" content="${esc(description)}"><meta property="og:site_name" content="${esc(site.name)}">
-${canonical ? `<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(new URL(base + 'assets/' + site.images.hero.file, canonical).href)}">` : ''}
+${canonical ? `<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(new URL(base + 'assets/' + site.images[study?.image || 'pavilion'].file, canonical).href)}">` : ''}
 <link rel="icon" href="${base}assets/verdant.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${base}assets/site.css"><link rel="stylesheet" href="${base}assets/theme.css">
-<link rel="preload" href="${base}assets/cormorant.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${base}assets/architecture.css"><link rel="preload" href="${base}assets/cormorant.woff2" as="font" type="font/woff2" crossorigin>
+${!route || route==='garden-studio' ? `<script type="module" src="${base}assets/experience.js"></script>` : ''}
 <script src="${base}assets/site.js" type="module"></script>
 ${route === 'consultation' ? `<script src="${base}assets/planner.js" type="module"></script>` : ''}
 </head><body class="${route ? 'inner-page page-' + route : 'home-page'}">

@@ -1,3 +1,20 @@
+import {
+  designFields,
+  readDesign,
+  selectedOption,
+  budget,
+} from './garden-data.js';
+const incoming = new URLSearchParams(location.search);
+const incomingDesign =
+  incoming.get('design') === '1' ? readDesign(incoming) : null;
+if (incomingDesign) {
+  document.querySelector('[data-design-summary]').textContent =
+    'Your Garden Studio concept is included in the brief. Illustrative budget ' +
+    budget(incomingDesign) +
+    ' AUD.';
+  const editor = document.querySelector('.consultation-path a');
+  editor.search = incoming.toString();
+}
 const form = document.querySelector('.planner-form');
 const steps = [...form.querySelectorAll('.planner-step')];
 const progress = form.querySelector('progress');
@@ -14,6 +31,10 @@ let current = 0;
 const groups = [
   ['Outdoor space', 'space'],
   ['Suburb or postcode', 'location'],
+  ['Garden use', 'use'],
+  ['Retained elements', 'retain'],
+  ['Site conditions', 'conditions'],
+  ['Preferred timing', 'timing'],
   ['Garden style', 'style'],
   ['Scope', 'requirements'],
   ['Materials', 'materials'],
@@ -30,13 +51,22 @@ const missing = new Map([
 
 function entries() {
   const data = new FormData(form);
-  return groups.map(([label, key]) => {
+  const summary = groups.map(([label, key]) => {
     const selections = data
       .getAll(key)
       .map((value) => value.trim())
       .filter(Boolean);
     return [label, selections.join(', ') || 'Undecided'];
   });
+  if (incomingDesign) {
+    for (const field of designFields)
+      summary.push([field.label, selectedOption(field, incomingDesign)[1]]);
+    summary.push(
+      ['Estimated area', incomingDesign.size + ' m²'],
+      ['Illustrative estimate (AUD)', budget(incomingDesign)],
+    );
+  }
+  return summary;
 }
 
 function renderBrief(target) {
@@ -211,4 +241,18 @@ booking.addEventListener('submit', (event) => {
     ' at ' +
     data.get('time') +
     ' Melbourne time. No appointment was booked.';
+});
+
+const clearBooking = booking.querySelector('.booking-clear');
+booking.addEventListener('submit', () => {
+  clearBooking.hidden = !bookingStatus.textContent;
+});
+booking.addEventListener('input', () => {
+  clearBooking.hidden = true;
+});
+clearBooking.addEventListener('click', () => {
+  booking.reset();
+  bookingStatus.textContent = 'Demo selection cleared.';
+  clearBooking.hidden = true;
+  dateField.focus();
 });

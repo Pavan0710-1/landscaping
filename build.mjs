@@ -1,4 +1,5 @@
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { build } from 'esbuild';
 import { fileURLToPath } from 'node:url';
 import { site } from './src/site.mjs';
 import { esc, renderPage, routes } from './src/pages.mjs';
@@ -16,6 +17,20 @@ const fonts = [
 
 await mkdir(at('dist/assets'), { recursive: true });
 await cp(at('public/assets'), at('dist/assets'), { recursive: true });
+await build({
+  entryPoints: {
+    experience: at('src/browser/experience.js'),
+    'garden-render': at('src/browser/scene.js'),
+  },
+  outdir: at('dist/assets'),
+  bundle: true,
+  minify: true,
+  format: 'esm',
+  target: 'es2022',
+  external: ['./garden-render.js'],
+  legalComments: 'eof',
+});
+await cp(at('node_modules/three/LICENSE'), at('dist/assets/three-LICENSE.txt'));
 for (const [family, file, name] of fonts) {
   const source = 'node_modules/@fontsource-variable/' + family;
   await cp(
@@ -42,7 +57,11 @@ if (site.githubPages) {
 } else {
   await rm(at('dist/.nojekyll'), { force: true });
 }
-if (site.githubPages && publicRoot?.pathname === '/' && !publicRoot.hostname.endsWith('.github.io')) {
+if (
+  site.githubPages &&
+  publicRoot?.pathname === '/' &&
+  !publicRoot.hostname.endsWith('.github.io')
+) {
   await writeFile(at('dist/CNAME'), `${publicRoot.hostname}\n`);
 } else {
   await rm(at('dist/CNAME'), { force: true });

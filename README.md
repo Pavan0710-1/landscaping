@@ -46,4 +46,12 @@ To test browser interactions, use Python Playwright and Chromium. Start `npm run
 python tests/browser.py
 ```
 
-Set `CHROMIUM_PATH` if Chromium is elsewhere, or `VERDANT_TEST_URL` if testing on another origin. The suite checks all 13 pages at four viewport widths and exercises menu and FAQ keyboard controls, gallery filters and deep links, comparison behaviour, reduced motion, quotation validation and brief download, and simulated booking.
+Set `CHROMIUM_PATH` if Chromium is elsewhere, or `VERDANT_TEST_URL` if testing on another origin. The suite checks all 18 pages at four viewport widths and exercises menu and FAQ keyboard controls, gallery filters and deep links, comparison behaviour, reduced motion, quotation validation and brief download, and simulated booking.
+
+## Garden Studio and architectural studies
+
+Edit the Garden Studio choices and AUD allowances in `public/assets/garden-data.js`. Area-based allowances cover site preparation, planting, surfaces and care-related design choices. Lighting, water, cooking and entertaining use fixed allowances. A concept range spans 80–125% of the calculated midpoint, rounded to the nearest thousand dollars. These are fictional planning assumptions. Area affects the estimate while the model illustrates the selected layout at a reference scale.
+
+`src/experience.mjs` holds the homepage plates, project case studies and service notes. `public/assets/garden-plan.js` and `src/browser/scene.js` use the same layout coordinates. The 3D study combines instanced architecture with photographic cutout vegetation, local material maps and a woodland panorama. The build bundles Three.js separately and loads it when the viewer enters the viewport. The plan is the initial view for reduced-motion or data-saving preferences and is available when WebGL fails.
+
+The consultation link carries enumerated design choices and area through URL parameters. The receiving form validates them and includes them in the downloadable brief. Activating the link also dispatches a local `verdant:design-brief` event on `document` with schema version 1, studio, demo status, area, selections and an illustrative AUD range. A future PAVANP Studio component can subscribe to this event. Personal discovery answers stay in the browser form.

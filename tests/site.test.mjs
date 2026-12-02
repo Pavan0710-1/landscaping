@@ -5,10 +5,10 @@ import { test } from 'node:test';
 import { routes } from '../src/pages.mjs';
 import { site } from '../src/site.mjs';
 
-test('all 13 pages have distinct metadata, landmarks and resolvable local links', async () => {
+test('all 18 pages have distinct metadata, landmarks and resolvable local links', async () => {
   const titles = new Set();
   const headings = new Set();
-  assert.equal(routes.length, 13);
+  assert.equal(routes.length, 18);
   for (const route of routes) {
     const file = resolve('dist', route, 'index.html');
     const html = await readFile(file, 'utf8');
